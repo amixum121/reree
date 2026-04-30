@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMIXUM VIP - SYSTEM</title>
+    <style>
+        :root { --primary-red: #ff0000; --dark-bg: #0a0a0a; --neon-glow: 0 0 15px rgba(255, 0, 0, 0.7); }
+        body { background-color: var(--dark-bg); color: white; font-family: 'Poppins', sans-serif; margin: 0; text-align: center; }
+        
+        .header { padding: 60px 20px; background: linear-gradient(to bottom, #1a0000, var(--dark-bg)); border-bottom: 1px solid #333; }
+        h1 { font-size: 3rem; color: var(--primary-red); text-shadow: var(--neon-glow); margin: 0; }
+        
+        .main-container { max-width: 800px; margin: 20px auto; padding: 20px; }
+        .lock-overlay { background: rgba(255, 0, 0, 0.05); border: 2px dashed var(--primary-red); padding: 40px; border-radius: 20px; }
+        .code-input { padding: 15px; width: 220px; font-size: 1.5rem; text-align: center; background: #000; border: 2px solid var(--primary-red); color: white; border-radius: 10px; margin-bottom: 20px; outline: none; }
+        .btn-unlock { background: white; color: red; padding: 15px 30px; border-radius: 10px; font-weight: bold; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-unlock:hover { background: var(--primary-red); color: white; }
+
+        .content-hidden { display: none; }
+        .glass-card { background: rgba(20, 20, 20, 0.8); border: 1px solid #333; border-radius: 20px; padding: 30px; margin-top: 20px; }
+
+        .download-btn { display: block; width: 80%; margin: 15px auto; padding: 20px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 1.2rem; transition: 0.3s; }
+        .btn-ahk { background: #0078d7; color: white; border: 1px solid #005a9e; }
+        .btn-mediafire { background: #0056b3; color: white; border: 1px solid #004085; }
+        .download-btn:hover { opacity: 0.8; transform: scale(1.02); }
+
+        .admin-trigger { position: fixed; bottom: 15px; left: 15px; color: #222; font-size: 10px; cursor: pointer; z-index: 1000; }
+        #admin-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #0f0f0f; border: 2px solid var(--primary-red); padding: 25px; z-index: 1002; width: 90%; max-width: 700px; border-radius: 15px; box-shadow: 0 0 50px #000; }
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .admin-table th { background: var(--primary-red); padding: 10px; color: white; }
+        .admin-table td { padding: 12px; border: 1px solid #333; font-size: 13px; background: #111; }
+        .overlay-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1001; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>AMIXUM VIP</h1>
+        <p style="color: #666;">PREMIUM GAMING ACCESS</p>
+    </div>
+
+    <div class="main-container">
+        <div id="lock-interface" class="lock-overlay">
+            <h2>🔑 أدخل كود التحقق</h2>
+            <input type="text" id="access-code" class="code-input" placeholder="----">
+            <br>
+            <button class="btn-unlock" onclick="checkCode()">فتح المحتوى</button>
+            <p id="error-msg" style="color: #ff0000; display: none; margin-top: 10px;">❌ الكود خاطئ!</p>
+        </div>
+
+        <div id="download-interface" class="content-hidden">
+            <div class="glass-card">
+                <h2 style="color: #00ff00;">✅ تم تسجيل دخولك بنجاح</h2>
+                <a href="https://www.autohotkey.com/download/ahk-v2.exe" class="download-btn btn-ahk">1. تحميل AutoHotKey</a>
+                <a href="https://www.mediafire.com/file/nqpocjesntxluw0/amixum_script%25282%2529.ahk/file" class="download-btn btn-mediafire">2. تحميل السكريبت (Mediafire)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة الإدارة AMIXUM PANEL -->
+    <div class="admin-trigger" onclick="openAdmin()">AMIXUM PANEL</div>
+
+    <div id="overlay-bg" class="overlay-bg" onclick="closeAdmin()"></div>
+    <div id="admin-modal">
+        <h2 style="color: var(--primary-red);">📊 AMIXUM PANEL - سجل الأجهزة</h2>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>المستعمل</th>
+                    <th>الجهاز والرام</th>
+                    <th>وقت الدخول</th>
+                </tr>
+            </thead>
+            <tbody id="admin-log-body"></tbody>
+        </table>
+        <br>
+        <button onclick="closeAdmin()" style="padding: 10px 20px; cursor: pointer; background: #333; color: white; border: none;">إغلاق</button>
+    </div>
+
+    <script>
+        function getDetailedDeviceInfo() {
+            const ua = navigator.userAgent;
+            let deviceName = ua.includes("Windows") ? "Windows PC / Emulator" : (ua.includes("Android") ? "Android Device" : "Other Device");
+            let ram = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "غير معروفة";
+            return `${deviceName} (RAM: ${ram})`;
+        }
+
+        function checkCode() {
+            const code = document.getElementById('access-code').value;
+            if (code === "7171") {
+                const tableBody = document.getElementById('admin-log-body');
+                const currentTime = new Date().toLocaleString('ar-MA');
+                // تسجيل الدخول باسم Joumad Abdelhak
+                const newRow = `<tr><td style="color: #00ff00;">Joumad Abdelhak</td><td>${getDetailedDeviceInfo()}</td><td>${currentTime}</td></tr>`;
+                tableBody.innerHTML += newRow;
+                document.getElementById('lock-interface').style.display = 'none';
+                document.getElementById('download-interface').classList.remove('content-hidden');
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        // نظام الحماية المزدوجة + الاسم الجديد
+        function openAdmin() {
+            const pass1 = prompt("🔒 الخطوة 1: أدخل كلمة السر الأولى (2015):");
+            if (pass1 === "2015") {
+                const pass2 = prompt("🔒 الخطوة 2: أدخل كلمة السر الثانية (8080):");
+                if (pass2 === "8080") {
+                    // التعديل الجديد هنا: الاسم المطلوب هو reyzee
+                    const nameCheck = prompt("👤 أدخل الاسم التعريفي:");
+                    if (nameCheck === "reyzee") {
+                        document.getElementById('admin-modal').style.display = 'block';
+                        document.getElementById('overlay-bg').style.display = 'block';
+                    } else {
+                        alert("❌ خطأ في الاسم!");
+                    }
+                } else if (pass2 !== null) {
+                    alert("❌ كلمة السر الثانية خاطئة!");
+                }
+            } else if (pass1 !== null) {
+                alert("❌ كلمة السر الأولى خاطئة!");
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('admin-modal').style.display = 'none';
+            document.getElementById('overlay-bg').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
